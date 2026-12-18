@@ -179,6 +179,14 @@ test('reports unsupported permissions and partial features', () => {
   assert.equal(byName('content scripts').status, 'supported');
 });
 
+test('reports shimmed APIs as partial', () => {
+  const { analyzeExtension } = require('../dist/compat.js');
+  const report = analyzeExtension(fixture('dnr-mv3'));
+  const dnr = report.capabilities.find((c) => c.name === 'declarativeNetRequest');
+  assert.equal(dnr.status, 'partial');
+  assert.match(dnr.detail, /shim/);
+});
+
 test('reports unknown permissions as unsupported with a note', () => {
   const { analyzeExtension } = require('../dist/compat.js');
   const report = analyzeExtension(fixture('rich-mv2'));
