@@ -3,6 +3,7 @@ import * as path from 'path';
 import { CompatReport, ExtensionInfo } from './types';
 import { analyzeExtension } from './compat';
 import { ExtensionError, readManifest, resolveName } from './manifest';
+import { patchExtension } from './patch';
 import { unpackExtension } from './unpack';
 
 export interface ExtensionManagerOptions {
@@ -67,6 +68,13 @@ export class ExtensionManager {
     fs.rmSync(dir, { recursive: true, force: true });
     fs.renameSync(root, dir);
     fs.rmSync(stagingDir, { recursive: true, force: true });
+
+    // Best effort: a shim failure must not block installing the extension.
+    try {
+      patchExtension(dir);
+    } catch (error) {
+      console.error('Failed to apply compatibility shims:', error);
+    }
 
     const report = analyzeExtension(dir);
 

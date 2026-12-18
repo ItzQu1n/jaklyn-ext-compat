@@ -324,3 +324,127 @@ test('installs archives with a single top-level folder', async () => {
   assert.ok(fs.existsSync(path.join(base, 'extensions', 'nested-extension-1-0-0', 'manifest.json')));
   fs.rmSync(base, { recursive: true, force: true });
 });
+
+/* ---------------- shims ---------------- */
+
+const loadShim = (file, globals) => {
+  Object.assign(global, globals);
+  const resolved = require.resolve(path.join(__dirname, '..', 'dist', 'shims', file));
+  delete require.cache[resolved];
+  require(resolved);
+  return () => {
+    delete require.cache[resolved];
+    for (const key of Object.keys(globals)) delete global[key];
+  };
+};
+
+test('injects the notifications shim into MV2 background scripts', () => {
+  const { patchExtension } = require('../dist/patch.js');
+  const base = scratch('patch-notify');
+  fs.rmSync(base, { recursive: true, force: true });
+  fs.cpSync(fixture('notifications-mv2'), base, { recursive: true });
+  const result = patchExtension(base);
+  assert.deepEqual(result.shims, ['notifications']);
+  const manifest = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf8'));
+  assert.equal(manifest.background.scripts[0], 'jaklyn-shims.js');
+  assert.ok(fs.existsSync(path.join(base, 'jaklyn-shims.js')));
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('injects the DNR shim into an MV3 service worker with static rules', () => {
+  const { patchExtension } = require('../dist/patch.js');
+  const base = scratch('patch-dnr');
+  fs.rmSync(base, { recursive: true, force: true });
+  fs.cpSync(fixture('dnr-mv3'), base, { recursive: true });
+  const result = patchExtension(base);
+  assert.deepEqual(result.shims, ['declarativeNetRequest']);
+  const manifest = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf8'));
+  assert.equal(manifest.background.service_worker, 'jaklyn-sw.js');
+  assert.ok(manifest.permissions.includes('webRequestBlocking'));
+  assert.ok(manifest.host_permissions.includes('<all_urls>'));
+  assert.match(fs.readFileSync(path.join(base, 'jaklyn-sw.js'), 'utf8'), /importScripts\('jaklyn-shims.js', 'sw.js'\)/);
+  const shims = fs.readFileSync(path.join(base, 'jaklyn-shims.js'), 'utf8');
+  assert.match(shims, /__jaklynStaticDnrRules/);
+  assert.match(shims, /ads\.example\.com/);
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('leaves extensions without shimmable APIs untouched', () => {
+  const { patchExtension } = require('../dist/patch.js');
+  const base = scratch('patch-plain');
+  fs.rmSync(base, { recursive: true, force: true });
+  fs.cpSync(fixture('simple-mv3'), base, { recursive: true });
+  const result = patchExtension(base);
+  assert.deepEqual(result.shims, []);
+  assert.ok(!fs.existsSync(path.join(base, 'jaklyn-shims.js')));
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('DNR shim blocks matching requests through webRequest', async () => {
+  const listeners = [];
+  const restore = loadShim('declarative-net-request.js', {
+    chrome: { webRequest: { onBeforeRequest: { addListener: (fn) => listeners.push(fn) } }, runtime: { id: 'test-ext' } },
+  });
+  try {
+    const dnr = global.chrome.declarativeNetRequest;
+    assert.ok(dnr);
+    await dnr.updateDynamicRules({
+      addRules: [
+        { id: 1, priority: 2, action: { type: 'block' }, condition: { urlFilter: '||ads.example.com^', resourceTypes: ['script'] } },
+      ],
+    });
+    const handler = listeners[0];
+    assert.equal(handler({ url: 'https://ads.example.com/x.js', type: 'script', initiator: 'https://site.com' }).cancel, true);
+    assert.equal(handler({ url: 'https://ads.example.com/x.js', type: 'image' }).cancel, undefined);
+    assert.equal(handler({ url: 'https://other.com/x.js', type: 'script' }).cancel, undefined);
+
+    await dnr.updateDynamicRules({ removeRuleIds: [1] });
+    assert.equal(handler({ url: 'https://ads.example.com/x.js', type: 'script' }).cancel, undefined);
+  } finally {
+    restore();
+  }
+});
+
+test('notifications shim shows a notification and dispatches clicks', () => {
+  const created = [];
+  class FakeNotification {
+    constructor(title, options) {
+      this.title = title;
+      this.options = options;
+      created.push(this);
+    }
+    close() {
+      this.closed = true;
+    }
+  }
+  const restore = loadShim('notifications.js', { chrome: {}, Notification: FakeNotification });
+  try {
+    const clicked = [];
+    global.chrome.notifications.onClicked.addListener((id) => clicked.push(id));
+    global.chrome.notifications.create('n1', { title: 'Hi', message: 'There' });
+    assert.equal(created.length, 1);
+    assert.equal(created[0].title, 'Hi');
+    assert.equal(created[0].options.body, 'There');
+    created[0].onclick();
+    assert.deepEqual(clicked, ['n1']);
+  } finally {
+    restore();
+  }
+});
+
+test('manager applies shims on install', async () => {
+  const { ExtensionManager } = require('../dist/manager.js');
+  const base = scratch('manager-shims');
+  fs.rmSync(base, { recursive: true, force: true });
+  const manager = new ExtensionManager({
+    extensionsDir: path.join(base, 'extensions'),
+    stateFile: path.join(base, 'extensions.json'),
+    load: async () => 'shim-id',
+    unload: () => {},
+  });
+  await manager.install(fixture('notifications-mv2'));
+  const dirs = fs.readdirSync(path.join(base, 'extensions'));
+  assert.equal(dirs.length, 1);
+  assert.ok(fs.existsSync(path.join(base, 'extensions', dirs[0], 'jaklyn-shims.js')));
+  fs.rmSync(base, { recursive: true, force: true });
+});

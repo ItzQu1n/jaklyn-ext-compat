@@ -1,0 +1,1 @@
+{ "manifest_version": 3, "name": "DNR MV3", "version": "1.0.0", "permissions": ["declarativeNetRequest"], "background": { "service_worker": "sw.js" }, "declarative_net_request": { "rule_resources": [{ "id": "ruleset_1", "enabled": true, "path": "rules.json" }] } }
