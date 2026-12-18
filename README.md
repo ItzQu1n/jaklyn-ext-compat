@@ -125,3 +125,20 @@ Hosting policy: an extension is only hosted natively when its license permits re
 
 Consumers use `parseRegistry`, `resolvePackageUrl` and `verifyPackage` to validate the index and the downloaded package hash before installing.
 
+
+## Compatibility shims
+
+`patchExtension(dir)` injects shims for extension APIs Electron does not provide
+before the extension is loaded:
+
+- `chrome.notifications` - backed by the web Notification API (clicks are forwarded to `onClicked`)
+- `chrome.declarativeNetRequest` - rules are evaluated on top of `chrome.webRequest` (blocking),
+  including static rulesets from `rule_resources`; the manifest gains the
+  `webRequest`/`webRequestBlocking` permissions it needs
+
+Only extensions that request those permissions are touched, and a shim failure
+never blocks an install. DNR support is best effort: common conditions
+(`urlFilter` with Chrome syntax, `regexFilter`, `resourceTypes`, domain
+conditions) and actions (`block`, `allow`, `redirect`, `upgradeScheme`) work;
+advanced rule types do not.
+
