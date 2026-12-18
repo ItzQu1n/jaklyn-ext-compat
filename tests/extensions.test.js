@@ -346,6 +346,17 @@ const loadShim = (file, globals) => {
   };
 };
 
+test('injects the contextMenus shim for extensions that use it', () => {
+  const { patchExtension } = require('../dist/patch.js');
+  const base = scratch('patch-menus');
+  fs.rmSync(base, { recursive: true, force: true });
+  fs.cpSync(fixture('rich-mv2'), base, { recursive: true });
+  const result = patchExtension(base);
+  assert.ok(result.shims.includes('contextMenus'));
+  assert.ok(result.shims.includes('action'));
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
 test('injects the notifications shim into MV2 background scripts', () => {
   const { patchExtension } = require('../dist/patch.js');
   const base = scratch('patch-notify');
