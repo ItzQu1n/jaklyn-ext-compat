@@ -1,5 +1,6 @@
 // Shim: fills common chrome.* gaps in extension background contexts.
-// Every block only fills an API that is missing, so real implementations win.
+// Every block only fills what is missing, so real implementations win.
+
 (() => {
   const chromeApi = (globalThis as any).chrome;
   if (!chromeApi) return;
@@ -20,79 +21,71 @@
     return Promise.resolve(value);
   };
 
-  if (!chromeApi.alarms) {
-    chromeApi.alarms = {
-      create() {},
-      get(_name: any, callback: any) {
-        return respond(callback, undefined);
-      },
-      getAll(callback: any) {
-        return respond(callback, []);
-      },
-      clear(_name: any, callback: any) {
-        return respond(callback, false);
-      },
-      clearAll(callback: any) {
-        return respond(callback);
-      },
-      onAlarm: emptyEvent(),
-    };
-  }
+  const ensure = (namespace: any, methods: Record<string, any>, events: string[] = []): any => {
+    const target = namespace || {};
+    for (const [name, impl] of Object.entries(methods)) {
+      if (!target[name]) target[name] = impl;
+    }
+    for (const name of events) {
+      if (!target[name]) target[name] = emptyEvent();
+    }
+    return target;
+  };
 
-  if (!chromeApi.windows) {
-    chromeApi.windows = {
-      get(_id: any, callback: any) {
-        return respond(callback, undefined);
-      },
-      getAll(callback: any) {
-        return respond(callback, []);
-      },
-      getCurrent(callback: any) {
-        return respond(callback, undefined);
-      },
-      getLastFocused(callback: any) {
-        return respond(callback, undefined);
-      },
-      create(_options: any, callback: any) {
-        return respond(callback, undefined);
-      },
-      update(_id: any, _options: any, callback: any) {
-        return respond(callback);
-      },
-      remove(_id: any, callback: any) {
-        return respond(callback);
-      },
-      onCreated: emptyEvent(),
-      onRemoved: emptyEvent(),
-      onFocusChanged: emptyEvent(),
-    };
-  }
+  const setting = () => ({
+    get: (_details: any, callback: any) => respond(callback, {}),
+    set: (_details: any, callback: any) => respond(callback),
+    clear: (_details: any, callback: any) => respond(callback),
+    onChange: emptyEvent(),
+  });
 
-  if (!chromeApi.privacy) {
-    const setting = () => ({
-      get(_details: any, callback: any) {
-        return respond(callback, {});
+  const category = (existing: any): any =>
+    new Proxy(existing || {}, {
+      get(target, prop) {
+        if (typeof prop !== 'string') return target[prop];
+        if (!target[prop]) target[prop] = setting();
+        return target[prop];
       },
-      set(_details: any, callback: any) {
-        return respond(callback);
-      },
-      clear(_details: any, callback: any) {
-        return respond(callback);
-      },
-      onChange: emptyEvent(),
     });
-    chromeApi.privacy = {
-      network: { webRTCIPHandlingPolicy: setting() },
-      services: {},
-      websites: {},
-    };
+
+  // Alarms.
+  chromeApi.alarms = ensure(
+    chromeApi.alarms,
+    {
+      create: () => {},
+      get: (_name: any, callback: any) => respond(callback, undefined),
+      getAll: (callback: any) => respond(callback, []),
+      clear: (_name: any, callback: any) => respond(callback, false),
+      clearAll: (callback: any) => respond(callback),
+    },
+    ['onAlarm'],
+  );
+
+  // Windows.
+  chromeApi.windows = ensure(
+    chromeApi.windows,
+    {
+      get: (_id: any, callback: any) => respond(callback, undefined),
+      getAll: (callback: any) => respond(callback, []),
+      getCurrent: (callback: any) => respond(callback, undefined),
+      getLastFocused: (callback: any) => respond(callback, undefined),
+      create: (_options: any, callback: any) => respond(callback, undefined),
+      update: (_id: any, _options: any, callback: any) => respond(callback),
+      remove: (_id: any, callback: any) => respond(callback),
+    },
+    ['onCreated', 'onRemoved', 'onFocusChanged'],
+  );
+
+  // Privacy settings (uBO and others read arbitrary entries).
+  chromeApi.privacy = chromeApi.privacy || {};
+  for (const name of ['network', 'services', 'websites']) {
+    chromeApi.privacy[name] = category(chromeApi.privacy[name]);
   }
 
-  if (!chromeApi.dom) {
-    chromeApi.dom = {
-      openOrClosedShadowRoot: (element: any) => element.shadowRoot ?? null,
-    };
-  }
+  // Shadow DOM helper.
+  chromeApi.dom = ensure(chromeApi.dom, {
+    openOrClosedShadowRoot: (element: any) => element.shadowRoot ?? null,
+  });
 
   // Chromium exposes local/sync/managed storage areas; mirror missing ones.
   if (chromeApi.storage) {
@@ -101,10 +94,9 @@
     }
   }
 
-  if (!chromeApi.i18n) {
-    chromeApi.i18n = {
-      getMessage: () => '',
-      getUILanguage: () => 'en',
-    };
-  }
+  // Localization.
+  chromeApi.i18n = ensure(chromeApi.i18n, {
+    getMessage: () => '',
+    getUILanguage: () => 'en',
+  });
 })();
