@@ -10,7 +10,8 @@
   "license": "MIT",
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test tests/extensions.test.js"
+    "test": "npm run build && node --test tests/extensions.test.js",
+    "prepare": "npm run build"
   },
   "dependencies": {
     "adm-zip": "^0.6.1"
