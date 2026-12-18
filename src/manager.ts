@@ -55,15 +55,18 @@ export class ExtensionManager {
     const stagingDir = path.join(this.options.extensionsDir, '.unpacking');
     await unpackExtension(source, stagingDir);
 
-    const manifest = readManifest(stagingDir);
-    const name = resolveName(stagingDir, manifest);
+    // Archives often wrap the extension in a single top-level folder.
+    const root = findManifestRoot(stagingDir);
+    const manifest = readManifest(root);
+    const name = resolveName(root, manifest);
     const dir = path.join(
       this.options.extensionsDir,
       `${slugify(name)}-${slugify(manifest.version)}`,
     );
 
     fs.rmSync(dir, { recursive: true, force: true });
-    fs.renameSync(stagingDir, dir);
+    fs.renameSync(root, dir);
+    fs.rmSync(stagingDir, { recursive: true, force: true });
 
     const report = analyzeExtension(dir);
 
@@ -171,6 +174,17 @@ function toInfo(record: StoredRecord): ExtensionInfo {
     enabled: record.enabled,
     report: record.report,
   };
+}
+
+function findManifestRoot(dir: string): string {
+  if (fs.existsSync(path.join(dir, 'manifest.json'))) return dir;
+
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const candidate = path.join(dir, entry.name);
+    if (fs.existsSync(path.join(candidate, 'manifest.json'))) return candidate;
+  }
+  return dir;
 }
 
 function slugify(value: string): string {

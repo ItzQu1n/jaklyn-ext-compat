@@ -308,3 +308,19 @@ test('verifies package hashes', () => {
   assert.equal(verifyPackage(data, hash), true);
   assert.equal(verifyPackage(Buffer.from('tampered'), hash), false);
 });
+
+test('installs archives with a single top-level folder', async () => {
+  const { ExtensionManager } = require('../dist/manager.js');
+  const base = path.join(__dirname, '..', '.test-extensions', 'nested');
+  fs.rmSync(base, { recursive: true, force: true });
+  const manager = new ExtensionManager({
+    extensionsDir: path.join(base, 'extensions'),
+    stateFile: path.join(base, 'extensions.json'),
+    load: async () => 'nested-id',
+    unload: () => {},
+  });
+  const info = await manager.install(path.join(__dirname, 'fixtures', 'extensions', 'nested-archive'));
+  assert.equal(info.name, 'Nested Extension');
+  assert.ok(fs.existsSync(path.join(base, 'extensions', 'nested-extension-1-0-0', 'manifest.json')));
+  fs.rmSync(base, { recursive: true, force: true });
+});
