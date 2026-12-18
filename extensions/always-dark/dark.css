@@ -1,0 +1,14 @@
+/* Smart-invert dark mode: invert lightness, keep hue, re-invert media. */
+html {
+  background-color: #16171c !important;
+  filter: invert(1) hue-rotate(180deg) !important;
+}
+
+img,
+video,
+canvas,
+iframe,
+svg image,
+[style*='background-image'] {
+  filter: invert(1) hue-rotate(180deg) !important;
+}

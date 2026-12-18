@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Hide Shorts",
+  "version": "1.0.0",
+  "description": "Hides YouTube Shorts shelves and entries.",
+  "license": "MIT",
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["shorts.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

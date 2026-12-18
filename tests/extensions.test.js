@@ -262,3 +262,49 @@ test('failed load cleans up', async () => {
   const dirs = fs.existsSync(path.join(base, 'extensions')) ? fs.readdirSync(path.join(base, 'extensions')) : [];
   assert.equal(dirs.length, 0);
 });
+
+/* ---------------- registry ---------------- */
+
+test('parses a valid registry index', () => {
+  const { parseRegistry } = require('../dist/registry.js');
+  const index = parseRegistry(
+    JSON.stringify({
+      version: 1,
+      extensions: [
+        { id: 'a', name: 'A', version: '1.0.0', description: 'x', source: 'native', package: 'packages/a.zip', sha256: 'a'.repeat(64), license: 'MIT' },
+        { id: 'b', name: 'B', version: '1.0.0', description: 'y', source: 'external', homepage: 'https://example.com' },
+      ],
+    }),
+  );
+  assert.equal(index.extensions.length, 2);
+  assert.equal(index.extensions[0].source, 'native');
+  assert.equal(index.extensions[1].source, 'external');
+});
+
+test('rejects malformed registry indexes', () => {
+  const { parseRegistry } = require('../dist/registry.js');
+  const { ExtensionError } = require('../dist/manifest.js');
+  assert.throws(() => parseRegistry('not json'), ExtensionError);
+  assert.throws(() => parseRegistry(JSON.stringify({ extensions: [{ id: 'a', name: 'A', source: 'native' }] })), ExtensionError);
+  assert.throws(() => parseRegistry(JSON.stringify({ extensions: [{ id: 'a', name: 'A', source: 'external' }] })), ExtensionError);
+});
+
+test('resolves native package URLs', () => {
+  const { parseRegistry, resolvePackageUrl } = require('../dist/registry.js');
+  const index = parseRegistry(JSON.stringify({
+    extensions: [{ id: 'a', name: 'A', source: 'native', package: 'packages/a.zip', sha256: 'a'.repeat(64) }],
+  }));
+  assert.equal(
+    resolvePackageUrl(index.extensions[0], 'https://raw.githubusercontent.com/x/y/main/registry/'),
+    'https://raw.githubusercontent.com/x/y/main/registry/packages/a.zip',
+  );
+});
+
+test('verifies package hashes', () => {
+  const { sha256Hex, verifyPackage } = require('../dist/registry.js');
+  const data = Buffer.from('hello');
+  const hash = sha256Hex(data);
+  assert.equal(hash.length, 64);
+  assert.equal(verifyPackage(data, hash), true);
+  assert.equal(verifyPackage(Buffer.from('tampered'), hash), false);
+});

@@ -104,3 +104,24 @@ Tests use the Node test runner against fixtures in `tests/fixtures/extensions/`.
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+## Extension registry
+
+This repository is also the extension registry the browser installs from:
+
+- `registry/index.json` - the catalog (`native` = hosted here with a pinned SHA-256, `external` = a link to the official release)
+- `registry/packages/` - hosted extension packages
+- `extensions/<id>/` - source of first-party extensions
+
+Add or update an extension under `extensions/<id>/`, then run:
+
+```bash
+npm run registry
+```
+
+That repackages everything into `registry/packages/` and rewrites `registry/index.json` (external entries are preserved).
+
+Hosting policy: an extension is only hosted natively when its license permits redistribution **and** it can be maintained here. Everything else is listed as `external` and points at its official release.
+
+Consumers use `parseRegistry`, `resolvePackageUrl` and `verifyPackage` to validate the index and the downloaded package hash before installing.
+

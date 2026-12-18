@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "extensions": [
+    {
+      "id": "always-dark",
+      "name": "Always Dark",
+      "version": "1.0.0",
+      "description": "Applies a dark theme to every website.",
+      "source": "native",
+      "license": "MIT",
+      "package": "packages/always-dark-1.0.0.zip",
+      "sha256": "19a90fb267d637edc07e65f3e8773183568b73b90e2b94bedd439facd3c2e3f9",
+      "permissions": []
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "version": "latest",
+      "description": "Open source password manager. Points at the official download page.",
+      "source": "external",
+      "license": "GPL-3.0",
+      "homepage": "https://bitwarden.com",
+      "downloadUrl": "https://bitwarden.com/download/"
+    },
+    {
+      "id": "dark-reader",
+      "name": "Dark Reader",
+      "version": "latest",
+      "description": "Dark mode for every website. Points at the official release.",
+      "source": "external",
+      "license": "MIT",
+      "homepage": "https://github.com/darkreader/darkreader",
+      "downloadUrl": "https://github.com/darkreader/darkreader/releases"
+    },
+    {
+      "id": "hide-shorts",
+      "name": "Hide Shorts",
+      "version": "1.0.0",
+      "description": "Hides YouTube Shorts shelves and entries.",
+      "source": "native",
+      "license": "MIT",
+      "package": "packages/hide-shorts-1.0.0.zip",
+      "sha256": "baa7feb9f038eae63a4d1b3afa0292f440f9ed2cf15400d35fb4d9e59c4e53f0",
+      "permissions": []
+    },
+    {
+      "id": "ublock-origin",
+      "name": "uBlock Origin",
+      "version": "latest",
+      "description": "Wide-spectrum content blocker. Points at the official release.",
+      "source": "external",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/gorhill/uBlock",
+      "downloadUrl": "https://github.com/gorhill/uBlock/releases"
+    }
+  ]
+}

@@ -11,7 +11,8 @@
   "scripts": {
     "build": "tsc",
     "test": "npm run build && node --test tests/extensions.test.js",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "registry": "node scripts/build-registry.js"
   },
   "dependencies": {
     "adm-zip": "^0.6.1"

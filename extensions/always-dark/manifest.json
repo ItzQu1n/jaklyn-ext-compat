@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Always Dark",
+  "version": "1.0.0",
+  "description": "Applies a dark theme to every website.",
+  "license": "MIT",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["dark.css"],
+      "run_at": "document_start"
+    }
+  ]
+}
