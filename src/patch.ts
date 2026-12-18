@@ -23,6 +23,11 @@ const SHIMS: ShimDefinition[] = [
     applies: (manifest) => !!(manifest.action || manifest.browser_action),
   },
   {
+    name: 'contextMenus',
+    file: 'context-menus.js',
+    applies: (manifest) => hasPermission(manifest, 'contextMenus'),
+  },
+  {
     name: 'notifications',
     file: 'notifications.js',
     applies: (manifest) => hasPermission(manifest, 'notifications'),
