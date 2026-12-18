@@ -1,0 +1,106 @@
+# jaklyn-ext-compat
+
+Extension compatibility framework for Electron-based browsers.
+
+It lets an Electron app install and manage Chromium extensions without being
+tied to Electron itself: a `.crx`, `.zip` or folder is unpacked safely, its
+manifest is validated, a compatibility report explains what the browser can and
+cannot provide, and installed extensions are persisted, enabled, disabled and
+removed. Loading and unloading are injected as callbacks, so the same framework
+works with any Electron session (or a test double).
+
+## Install
+
+```sh
+npm install jaklyn-ext-compat
+```
+
+## Usage
+
+```ts
+import { ExtensionManager } from 'jaklyn-ext-compat';
+import { session } from 'electron';
+
+const manager = new ExtensionManager({
+  extensionsDir: '/path/to/userData/extensions',
+  stateFile: '/path/to/userData/extensions.json',
+  load: async (dir) => {
+    const extension = await session.defaultSession.loadExtension(dir);
+    return extension.id;
+  },
+  unload: (id) => {
+    session.defaultSession.removeExtension(id);
+  },
+  onChange: (extensions) => {
+    console.log(extensions);
+  },
+});
+
+// Re-load enabled extensions after a restart.
+manager.restore();
+
+// Install from a .crx, .zip or directory.
+const info = await manager.install('/path/to/extension.crx');
+console.log(info.report);
+
+// Manage installed extensions.
+manager.setEnabled(info.id, false);
+manager.remove(info.id);
+```
+
+### Lower-level pieces
+
+```ts
+import {
+  unpackExtension,
+  readManifest,
+  resolveName,
+  analyzeExtension,
+} from 'jaklyn-ext-compat';
+
+await unpackExtension('extension.crx', '/tmp/unpacked');
+const manifest = readManifest('/tmp/unpacked');
+const name = resolveName('/tmp/unpacked', manifest);
+const report = analyzeExtension('/tmp/unpacked');
+```
+
+## Compatibility report
+
+`analyzeExtension` maps an extension's permissions and manifest features to a
+`CompatReport`: the manifest version, name, version, requested permissions and
+host permissions, plus a list of capabilities. Each `CompatCapability` has a
+`name`, a `status` of `supported`, `partial` or `unsupported`, and an optional
+`detail` explaining the limitation. Unknown permissions are reported as
+`unsupported` with a "may still work" note rather than being silently claimed
+to work.
+
+## API
+
+- `unpackExtension(source, targetDir, options?)` - unpack a directory, `.zip`
+  or `.crx` into `targetDir`, rejecting path traversal and oversized archives.
+  `options.maxBytes` caps the total uncompressed size (200 MiB by default).
+- `readManifest(dir)` - read and validate `manifest.json`; throws
+  `ExtensionError` when it is missing, invalid or incomplete.
+- `resolveName(dir, manifest)` - resolve a `__MSG_name__` manifest name through
+  the extension's `_locales`.
+- `analyzeExtension(dir)` - build a `CompatReport` for an unpacked extension.
+- `ExtensionManager` - install, persist, restore, enable/disable and remove
+  extensions through injected `load`/`unload` callbacks.
+
+Exported types: `CompatStatus`, `CompatCapability`, `CompatReport`,
+`ExtensionInfo`, `ExtensionManifest`, `UnpackOptions`, `ExtensionManagerOptions`.
+`ExtensionError` is the error class thrown for user-facing extension problems.
+
+## Development
+
+```sh
+npm install
+npm run build
+npm test
+```
+
+Tests use the Node test runner against fixtures in `tests/fixtures/extensions/`.
+
+## License
+
+MIT - see [LICENSE](LICENSE).

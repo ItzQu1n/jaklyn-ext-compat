@@ -1,0 +1,23 @@
+{
+  "name": "jaklyn-ext-compat",
+  "version": "0.1.0",
+  "description": "Extension compatibility framework for Electron-based browsers",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "author": {
+    "name": "Quin"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test tests/extensions.test.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.8",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}
