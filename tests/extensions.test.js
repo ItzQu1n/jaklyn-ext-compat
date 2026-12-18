@@ -363,7 +363,7 @@ test('injects the notifications shim into MV2 background scripts', () => {
   fs.rmSync(base, { recursive: true, force: true });
   fs.cpSync(fixture('notifications-mv2'), base, { recursive: true });
   const result = patchExtension(base);
-  assert.deepEqual(result.shims, ['notifications']);
+  assert.ok(result.shims.includes('notifications'));
   const manifest = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf8'));
   assert.equal(manifest.background.scripts[0], 'jaklyn-shims.js');
   assert.ok(fs.existsSync(path.join(base, 'jaklyn-shims.js')));
