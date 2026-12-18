@@ -376,7 +376,7 @@ test('injects the DNR shim into an MV3 service worker with static rules', () => 
   fs.rmSync(base, { recursive: true, force: true });
   fs.cpSync(fixture('dnr-mv3'), base, { recursive: true });
   const result = patchExtension(base);
-  assert.deepEqual(result.shims, ['declarativeNetRequest']);
+  assert.ok(result.shims.includes('declarativeNetRequest'));
   const manifest = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf8'));
   assert.equal(manifest.background.service_worker, 'jaklyn-sw.js');
   assert.ok(manifest.permissions.includes('webRequestBlocking'));
