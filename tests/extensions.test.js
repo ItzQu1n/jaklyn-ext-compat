@@ -456,3 +456,33 @@ test('manager applies shims on install', async () => {
   assert.ok(fs.existsSync(path.join(base, 'extensions', dirs[0], 'jaklyn-shims.js')));
   fs.rmSync(base, { recursive: true, force: true });
 });
+
+test('injects the action shim for extensions with a browser action', () => {
+  const { patchExtension } = require('../dist/patch.js');
+  const base = scratch('patch-action');
+  fs.rmSync(base, { recursive: true, force: true });
+  fs.cpSync(fixture('rich-mv2'), base, { recursive: true });
+  const result = patchExtension(base);
+  assert.ok(result.shims.includes('action'));
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('action shim provides badge and event methods', async () => {
+  const restore = loadShim('action.js', { chrome: {} });
+  try {
+    const action = global.chrome.browserAction;
+    assert.equal(global.chrome.action, action);
+
+    action.setBadgeBackgroundColor({ color: '#ff0000' });
+    action.setBadgeText({ text: '3' });
+    assert.equal(await action.getBadgeText({}), '3');
+
+    const listener = () => {};
+    action.onClicked.addListener(listener);
+    assert.equal(action.onClicked.hasListener(listener), true);
+    action.onClicked.removeListener(listener);
+    assert.equal(action.onClicked.hasListener(listener), false);
+  } finally {
+    restore();
+  }
+});

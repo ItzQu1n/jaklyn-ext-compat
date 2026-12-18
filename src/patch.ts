@@ -18,6 +18,11 @@ interface ShimDefinition {
 
 const SHIMS: ShimDefinition[] = [
   {
+    name: 'action',
+    file: 'action.js',
+    applies: (manifest) => !!(manifest.action || manifest.browser_action),
+  },
+  {
     name: 'notifications',
     file: 'notifications.js',
     applies: (manifest) => hasPermission(manifest, 'notifications'),
