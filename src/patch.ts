@@ -28,6 +28,11 @@ const SHIMS: ShimDefinition[] = [
     applies: (manifest) => hasPermission(manifest, 'contextMenus'),
   },
   {
+    name: 'gaps',
+    file: 'gaps.js',
+    applies: (manifest) => !!manifest.background,
+  },
+  {
     name: 'webNavigation',
     file: 'web-navigation.js',
     applies: (manifest) => hasPermission(manifest, 'webNavigation'),
