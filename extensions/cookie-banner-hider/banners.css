@@ -1,0 +1,28 @@
+/* Hide the most common cookie consent implementations (best effort). */
+#onetrust-banner-sdk,
+#onetrust-consent-sdk,
+.onetrust-pc-dark-filter,
+#CybotCookiebotDialog,
+#CybotCookiebotDialogBodyUnderlay,
+#cookieConsent,
+#cookie-notice,
+#cookie-banner,
+#consent-banner,
+#hs-eu-cookie-confirmation,
+#truste-consent-track,
+.truste_overlay,
+#usercentrics-root,
+#didomi-host,
+.didomi-popup-container,
+.qc-cmp2-container,
+.cmp-container,
+.cc-window,
+.cookie-consent,
+.cookie-banner,
+.cookie-notice,
+.gdpr-banner,
+[id^='sp_message_container'],
+[class*='cookie-consent'],
+[class*='cookie-banner'] {
+  display: none !important;
+}

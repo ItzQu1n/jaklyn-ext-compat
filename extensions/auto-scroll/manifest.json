@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Scroll",
+  "version": "1.0.0",
+  "description": "Alt+S starts or stops a slow automatic page scroll.",
+  "license": "MIT",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["auto-scroll.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

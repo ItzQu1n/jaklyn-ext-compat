@@ -13,6 +13,17 @@
       "permissions": []
     },
     {
+      "id": "auto-scroll",
+      "name": "Auto Scroll",
+      "version": "1.0.0",
+      "description": "Alt+S starts or stops a slow automatic page scroll.",
+      "source": "native",
+      "license": "MIT",
+      "package": "packages/auto-scroll-1.0.0.zip",
+      "sha256": "9526d7d380ae43e718dfc069e0b057eb16c488a3fcc9e87ae06cafc5efd3f874",
+      "permissions": []
+    },
+    {
       "id": "bitwarden",
       "name": "Bitwarden",
       "version": "latest",
@@ -21,6 +32,17 @@
       "license": "GPL-3.0",
       "homepage": "https://bitwarden.com",
       "downloadUrl": "https://bitwarden.com/download/"
+    },
+    {
+      "id": "cookie-banner-hider",
+      "name": "Cookie Banner Hider",
+      "version": "1.0.0",
+      "description": "Hides common cookie consent banners.",
+      "source": "native",
+      "license": "MIT",
+      "package": "packages/cookie-banner-hider-1.0.0.zip",
+      "sha256": "9e533ff4e4815912b629720d480651e3676d2c9f310a59afe730f05de88c050c",
+      "permissions": []
     },
     {
       "id": "dark-reader",
@@ -52,6 +74,17 @@
       "license": "GPL-3.0",
       "homepage": "https://github.com/gorhill/uBlock",
       "downloadUrl": "https://github.com/gorhill/uBlock/releases"
+    },
+    {
+      "id": "video-speed",
+      "name": "Video Speed",
+      "version": "1.0.0",
+      "description": "Alt+Up / Alt+Down change video playback speed, Alt+0 resets it.",
+      "source": "native",
+      "license": "MIT",
+      "package": "packages/video-speed-1.0.0.zip",
+      "sha256": "ed284c33b79151700c9b21c9182832e8ec10f918cf82770644590d2e4be2ee15",
+      "permissions": []
     }
   ]
 }

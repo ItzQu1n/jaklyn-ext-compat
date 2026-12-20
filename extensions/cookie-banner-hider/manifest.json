@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Cookie Banner Hider",
+  "version": "1.0.0",
+  "description": "Hides common cookie consent banners.",
+  "license": "MIT",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["banners.css"],
+      "run_at": "document_start"
+    }
+  ]
+}
