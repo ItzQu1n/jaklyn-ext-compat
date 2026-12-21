@@ -142,3 +142,14 @@ never blocks an install. DNR support is best effort: common conditions
 conditions) and actions (`block`, `allow`, `redirect`, `upgradeScheme`) work;
 advanced rule types do not.
 
+
+### Signing
+
+`registry/index.json` is signed with an Ed25519 key; the browser verifies
+`registry/index.json.sig` before trusting the index. The private key lives
+outside the repo (`~/.config/jaklyn/registry-signing-key.pem` by default, or
+`JAKLYN_REGISTRY_KEY`). The matching public key is embedded in the browser.
+
+```bash
+npm run build && npm run registry   # rebuilds, embeds icons and signs
+```
