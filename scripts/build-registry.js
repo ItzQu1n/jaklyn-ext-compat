@@ -11,6 +11,15 @@ const registryDir = path.join(root, 'registry');
 const packagesDir = path.join(registryDir, 'packages');
 const indexPath = path.join(registryDir, 'index.json');
 
+// Store categories per hosted extension id.
+const CATEGORIES = {
+  'always-dark': ['Appearance', 'Dark mode'],
+  'hide-shorts': ['Media', 'YouTube'],
+  'cookie-banner-hider': ['Privacy'],
+  'video-speed': ['Media', 'Productivity'],
+  'auto-scroll': ['Productivity', 'Accessibility'],
+};
+
 const existing = fs.existsSync(indexPath)
   ? JSON.parse(fs.readFileSync(indexPath, 'utf8'))
   : { version: 1, extensions: [] };
@@ -41,6 +50,8 @@ for (const id of fs.readdirSync(extensionsDir).sort()) {
     package: `packages/${fileName}`,
     sha256: crypto.createHash('sha256').update(buffer).digest('hex'),
     permissions: manifest.permissions || [],
+    categories: CATEGORIES[id] || [],
+    size: buffer.length,
   });
 }
 

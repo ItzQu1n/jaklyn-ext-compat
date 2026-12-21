@@ -18,6 +18,10 @@ export interface RegistryEntry {
   downloadUrl?: string;
   homepage?: string;
   permissions?: string[];
+  /** Free-form categories for browsing the store. */
+  categories?: string[];
+  /** Size of the hosted package in bytes. */
+  size?: number;
 }
 
 export interface RegistryIndex {
@@ -82,6 +86,10 @@ function validateEntry(raw: RegistryEntry): RegistryEntry {
     permissions: Array.isArray(raw.permissions)
       ? raw.permissions.filter((permission) => typeof permission === 'string')
       : [],
+    categories: Array.isArray(raw.categories)
+      ? raw.categories.filter((category) => typeof category === 'string')
+      : [],
+    size: typeof raw.size === 'number' && raw.size >= 0 ? raw.size : undefined,
   };
 }
 

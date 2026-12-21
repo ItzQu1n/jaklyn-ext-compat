@@ -297,6 +297,19 @@ test('rejects malformed registry indexes', () => {
   assert.throws(() => parseRegistry(JSON.stringify({ extensions: [{ id: 'a', name: 'A', source: 'external' }] })), ExtensionError);
 });
 
+test('keeps store metadata (categories, size)', () => {
+  const { parseRegistry } = require('../dist/registry.js');
+  const index = parseRegistry(
+    JSON.stringify({
+      extensions: [
+        { id: 'a', name: 'A', source: 'external', homepage: 'https://x', categories: ['Privacy', 'Tools'], size: 1234 },
+      ],
+    }),
+  );
+  assert.deepEqual(index.extensions[0].categories, ['Privacy', 'Tools']);
+  assert.equal(index.extensions[0].size, 1234);
+});
+
 test('resolves native package URLs', () => {
   const { parseRegistry, resolvePackageUrl } = require('../dist/registry.js');
   const index = parseRegistry(JSON.stringify({
