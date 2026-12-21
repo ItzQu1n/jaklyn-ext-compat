@@ -10,7 +10,12 @@
       "license": "MIT",
       "package": "packages/always-dark-1.0.0.zip",
       "sha256": "19a90fb267d637edc07e65f3e8773183568b73b90e2b94bedd439facd3c2e3f9",
-      "permissions": []
+      "permissions": [],
+      "categories": [
+        "Appearance",
+        "Dark mode"
+      ],
+      "size": 586
     },
     {
       "id": "auto-scroll",
@@ -21,7 +26,12 @@
       "license": "MIT",
       "package": "packages/auto-scroll-1.0.0.zip",
       "sha256": "9526d7d380ae43e718dfc069e0b057eb16c488a3fcc9e87ae06cafc5efd3f874",
-      "permissions": []
+      "permissions": [],
+      "categories": [
+        "Productivity",
+        "Accessibility"
+      ],
+      "size": 843
     },
     {
       "id": "bitwarden",
@@ -31,7 +41,11 @@
       "source": "external",
       "license": "GPL-3.0",
       "homepage": "https://bitwarden.com",
-      "downloadUrl": "https://bitwarden.com/download/"
+      "downloadUrl": "https://bitwarden.com/download/",
+      "categories": [
+        "Privacy",
+        "Passwords"
+      ]
     },
     {
       "id": "cookie-banner-hider",
@@ -42,7 +56,11 @@
       "license": "MIT",
       "package": "packages/cookie-banner-hider-1.0.0.zip",
       "sha256": "9e533ff4e4815912b629720d480651e3676d2c9f310a59afe730f05de88c050c",
-      "permissions": []
+      "permissions": [],
+      "categories": [
+        "Privacy"
+      ],
+      "size": 717
     },
     {
       "id": "dark-reader",
@@ -52,7 +70,11 @@
       "source": "external",
       "license": "MIT",
       "homepage": "https://github.com/darkreader/darkreader",
-      "downloadUrl": "https://github.com/darkreader/darkreader/releases"
+      "downloadUrl": "https://github.com/darkreader/darkreader/releases",
+      "categories": [
+        "Appearance",
+        "Dark mode"
+      ]
     },
     {
       "id": "hide-shorts",
@@ -63,7 +85,12 @@
       "license": "MIT",
       "package": "packages/hide-shorts-1.0.0.zip",
       "sha256": "baa7feb9f038eae63a4d1b3afa0292f440f9ed2cf15400d35fb4d9e59c4e53f0",
-      "permissions": []
+      "permissions": [],
+      "categories": [
+        "Media",
+        "YouTube"
+      ],
+      "size": 600
     },
     {
       "id": "ublock-origin",
@@ -73,7 +100,11 @@
       "source": "external",
       "license": "GPL-3.0",
       "homepage": "https://github.com/gorhill/uBlock",
-      "downloadUrl": "https://github.com/gorhill/uBlock/releases"
+      "downloadUrl": "https://github.com/gorhill/uBlock/releases",
+      "categories": [
+        "Privacy",
+        "Ad blocking"
+      ]
     },
     {
       "id": "video-speed",
@@ -84,7 +115,12 @@
       "license": "MIT",
       "package": "packages/video-speed-1.0.0.zip",
       "sha256": "ed284c33b79151700c9b21c9182832e8ec10f918cf82770644590d2e4be2ee15",
-      "permissions": []
+      "permissions": [],
+      "categories": [
+        "Media",
+        "Productivity"
+      ],
+      "size": 1258
     }
   ]
 }
