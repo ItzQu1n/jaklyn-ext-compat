@@ -310,6 +310,27 @@ test('keeps store metadata (categories, size)', () => {
   assert.equal(index.extensions[0].size, 1234);
 });
 
+test('signs and verifies the registry index', () => {
+  const { generateKeyPairSync } = require('node:crypto');
+  const { signRegistry, verifyRegistrySignature } = require('../dist/registry.js');
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const privatePem = privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const publicPem = publicKey.export({ type: 'spki', format: 'pem' });
+
+  const index = JSON.stringify({ version: 1, extensions: [] });
+  const signature = signRegistry(index, privatePem);
+  assert.equal(verifyRegistrySignature(index, signature, publicPem), true);
+  assert.equal(verifyRegistrySignature(index + ' ', signature, publicPem), false);
+  assert.equal(verifyRegistrySignature(index, 'not-base64-signature', publicPem), false);
+});
+
+test('keeps entry icons', () => {
+  const { parseRegistry } = require('../dist/registry.js');
+  const icon = 'data:image/png;base64,iVBORw0KGgo=';
+  const index = parseRegistry(JSON.stringify({ extensions: [{ id: 'a', name: 'A', source: 'external', homepage: 'https://x', icon }] }));
+  assert.equal(index.extensions[0].icon, icon);
+});
+
 test('resolves native package URLs', () => {
   const { parseRegistry, resolvePackageUrl } = require('../dist/registry.js');
   const index = parseRegistry(JSON.stringify({

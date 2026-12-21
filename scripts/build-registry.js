@@ -40,6 +40,7 @@ for (const id of fs.readdirSync(extensionsDir).sort()) {
   const buffer = zip.toBuffer();
   fs.writeFileSync(path.join(packagesDir, fileName), buffer);
 
+  const iconPath = path.join(dir, 'icon.png');
   native.push({
     id,
     name: manifest.name,
@@ -52,9 +53,27 @@ for (const id of fs.readdirSync(extensionsDir).sort()) {
     permissions: manifest.permissions || [],
     categories: CATEGORIES[id] || [],
     size: buffer.length,
+    ...(fs.existsSync(iconPath)
+      ? { icon: `data:image/png;base64,${fs.readFileSync(iconPath).toString('base64')}` }
+      : {}),
   });
 }
 
 const extensions = [...native, ...external].sort((a, b) => a.name.localeCompare(b.name));
-fs.writeFileSync(indexPath, JSON.stringify({ version: 1, extensions }, null, 2) + '\n');
+const indexJson = JSON.stringify({ version: 1, extensions }, null, 2) + '\n';
+fs.writeFileSync(indexPath, indexJson);
+
+// Sign the exact index bytes with the registry key (kept outside the repo).
+const keyPath =
+  process.env.JAKLYN_REGISTRY_KEY || path.join(process.env.HOME || '', '.config', 'jaklyn', 'registry-signing-key.pem');
+const signaturePath = `${indexPath}.sig`;
+if (fs.existsSync(keyPath)) {
+  const { signRegistry } = require('../dist/registry.js');
+  fs.writeFileSync(signaturePath, signRegistry(indexJson, fs.readFileSync(keyPath, 'utf8')));
+  console.log('Registry signed:', signaturePath);
+} else {
+  fs.rmSync(signaturePath, { force: true });
+  console.log('No signing key found - registry not signed');
+}
+
 console.log(`Registry rebuilt: ${native.length} native, ${external.length} external`);

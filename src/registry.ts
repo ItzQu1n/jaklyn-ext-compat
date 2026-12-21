@@ -1,4 +1,4 @@
-import { createHash } from 'crypto';
+import { createHash, sign, verify } from 'crypto';
 import { ExtensionError } from './manifest';
 
 export type RegistrySource = 'native' | 'external';
@@ -22,6 +22,8 @@ export interface RegistryEntry {
   categories?: string[];
   /** Size of the hosted package in bytes. */
   size?: number;
+  /** Icon as an image data URL. */
+  icon?: string;
 }
 
 export interface RegistryIndex {
@@ -90,6 +92,8 @@ function validateEntry(raw: RegistryEntry): RegistryEntry {
       ? raw.categories.filter((category) => typeof category === 'string')
       : [],
     size: typeof raw.size === 'number' && raw.size >= 0 ? raw.size : undefined,
+    icon:
+      typeof raw.icon === 'string' && /^data:image\//.test(raw.icon) ? raw.icon : undefined,
   };
 }
 
@@ -98,6 +102,29 @@ export function resolvePackageUrl(entry: RegistryEntry, registryBaseUrl: string)
   if (entry.source !== 'native' || !entry.package) return null;
   const base = registryBaseUrl.endsWith('/') ? registryBaseUrl : `${registryBaseUrl}/`;
   return new URL(entry.package, base).toString();
+}
+
+/** Sign the exact index JSON bytes with an Ed25519 private key (PEM). */
+export function signRegistry(indexJson: string, privateKeyPem: string): string {
+  return sign(null, Buffer.from(indexJson, 'utf8'), privateKeyPem).toString('base64');
+}
+
+/** Verify an index against a detached signature and an Ed25519 public key (PEM). */
+export function verifyRegistrySignature(
+  indexJson: string,
+  signatureBase64: string,
+  publicKeyPem: string,
+): boolean {
+  try {
+    return verify(
+      null,
+      Buffer.from(indexJson, 'utf8'),
+      publicKeyPem,
+      Buffer.from(signatureBase64, 'base64'),
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function sha256Hex(data: Buffer | Uint8Array): string {
