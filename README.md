@@ -153,3 +153,15 @@ outside the repo (`~/.config/jaklyn/registry-signing-key.pem` by default, or
 ```bash
 npm run build && npm run registry   # rebuilds, embeds icons and signs
 ```
+
+## Authoring extensions
+
+```bash
+npm run new-extension -- my-extension "My Extension"   # scaffold under extensions/
+# edit extensions/my-extension/ (manifest.json, content script, optional icon.png)
+npm run lint:extensions                                # validate manifests and referenced files
+npm run registry                                       # lint, package, embed icons, sign
+```
+
+`npm run registry` refuses to package when the linter finds a problem (missing files,
+bad version, unsupported permissions are warnings).

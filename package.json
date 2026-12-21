@@ -12,7 +12,9 @@
     "build": "tsc",
     "test": "npm run build && node --test tests/extensions.test.js",
     "prepare": "npm run build",
-    "registry": "node scripts/build-registry.js"
+    "registry": "node scripts/lint-extensions.js && node scripts/build-registry.js",
+    "new-extension": "node scripts/new-extension.js",
+    "lint:extensions": "node scripts/lint-extensions.js"
   },
   "dependencies": {
     "adm-zip": "^0.6.1"

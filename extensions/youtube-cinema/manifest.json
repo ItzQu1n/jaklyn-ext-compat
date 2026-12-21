@@ -1,0 +1,1 @@
+{ "manifest_version": 3, "name": "YouTube Cinema", "version": "1.0.0", "description": "Hides the recommendations sidebar and comments on YouTube watch pages.", "license": "MIT", "content_scripts": [{ "matches": ["*://*.youtube.com/*"], "js": ["cinema.js"], "run_at": "document_start" }] }

@@ -18,6 +18,9 @@ const CATEGORIES = {
   'cookie-banner-hider': ['Privacy'],
   'video-speed': ['Media', 'Productivity'],
   'auto-scroll': ['Productivity', 'Accessibility'],
+  'youtube-cinema': ['Media', 'YouTube'],
+  'reading-focus': ['Reading', 'Accessibility'],
+  'grayscale': ['Accessibility', 'Appearance'],
 };
 
 const existing = fs.existsSync(indexPath)

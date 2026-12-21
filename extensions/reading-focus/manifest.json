@@ -1,0 +1,1 @@
+{ "manifest_version": 3, "name": "Reading Focus", "version": "1.0.0", "description": "Outlines the paragraph under the cursor so long articles are easier to follow.", "license": "MIT", "content_scripts": [{ "matches": ["<all_urls>"], "js": ["focus.js"], "run_at": "document_idle" }] }
