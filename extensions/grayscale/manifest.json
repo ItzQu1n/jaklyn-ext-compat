@@ -1,0 +1,1 @@
+{ "manifest_version": 3, "name": "Grayscale", "version": "1.0.0", "description": "Alt+G turns the page grayscale (and back).", "license": "MIT", "content_scripts": [{ "matches": ["<all_urls>"], "js": ["grayscale.js"], "run_at": "document_idle" }] }
